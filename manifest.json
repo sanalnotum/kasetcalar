@@ -1,0 +1,18 @@
+{
+  "name": "KASETÇALAR MK-IV — Analog Stereo Teyp",
+  "short_name": "Kasetçalar",
+  "description": "Şarkıya özel kaset üreten, YouTube, Spotify ve yerel ses dosyası destekli tam ekran yatay retro kaset çalar.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#111316",
+  "theme_color": "#17181b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
