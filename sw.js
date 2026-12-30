@@ -1,5 +1,15 @@
-const CACHE_NAME = 'kasetcalar-mk4-v1';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'kasetcalar-mk4-v2';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/favicon-32.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -19,7 +29,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Never intercept cross-origin streaming/API requests (YouTube, Spotify, etc.)
   if (url.origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request).then((cached) =>

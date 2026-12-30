@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KASETÇALAR MK-IV — Analog Stereo Teyp</title>
+  <title>KASETÇALAR MK-IV — YILDIRAY HOCA</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#17181b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Kasetçalar" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Şarkıya özel kaset üreten, YouTube, Spotify ve yerel MP3/WAV/FLAC destekli, gerçekçi dönen makaralı, analog VU metreli tam ekran yatay retro kaset çalar." />
+  <meta name="description" content="Şarkıya özel kaset üreten, YouTube, Spotify ve yerel MP3/WAV/FLAC destekli, tam ekran yatay retro kaset çalar. Hazırlayan: YILDIRAY HOCA." />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -23,6 +25,7 @@
       /* Theme 1: Nakamichi Graphite (Default) */
       --chassis-bg: #17181b;
       --chassis-grad: linear-gradient(180deg, #25272c 0%, #191b1f 18%, #15171a 82%, #0e1012 100%);
+      --hud-overlay-bg: rgba(18, 20, 24, 0.90);
       --chassis-edge: #383b42;
       --panel-bg: #111316;
       --panel-border: rgba(255, 255, 255, 0.08);
@@ -52,6 +55,7 @@
     body[data-theme="silver"] {
       --chassis-bg: #c6cbd2;
       --chassis-grad: linear-gradient(180deg, #e2e6eb 0%, #cfd5dd 16%, #bcc3cc 84%, #9ea6b2 100%);
+      --hud-overlay-bg: rgba(212, 218, 226, 0.92);
       --chassis-edge: #ffffff;
       --panel-bg: #22262d;
       --panel-border: rgba(0, 0, 0, 0.18);
@@ -78,6 +82,7 @@
     body[data-theme="vintage"] {
       --chassis-bg: #cfc3ab;
       --chassis-grad: linear-gradient(180deg, #dfd4bd 0%, #cfc1a5 18%, #bfb092 82%, #a59475 100%);
+      --hud-overlay-bg: rgba(212, 198, 170, 0.93);
       --chassis-edge: #efe6d4;
       --panel-bg: #261f18;
       --panel-border: rgba(54, 37, 19, 0.24);
@@ -105,6 +110,7 @@
     body[data-theme="smoke"] {
       --chassis-bg: #0f1318;
       --chassis-grad: linear-gradient(180deg, #1b222c 0%, #12171e 24%, #0d1117 80%, #090c10 100%);
+      --hud-overlay-bg: rgba(13, 18, 24, 0.90);
       --chassis-edge: #324152;
       --panel-bg: #080b0f;
       --panel-border: rgba(56, 217, 169, 0.16);
@@ -1270,13 +1276,184 @@
     }
     .toast.is-shown { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    .door-bottom-credit {
+      position: absolute;
+      bottom: 8px;
+      left: 16px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.42);
+      text-transform: uppercase;
+    }
+
+    .bottom-hud-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .bottom-hud-group .bottom-console {
+      width: 100%;
+    }
+
+    .rack-credit {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      text-transform: uppercase;
+    }
+    .rack-credit strong { color: #fbbf24; }
+
+    /* ==================== PURE FULLSCREEN CASSETTE MODE (SWIPE HUD) ==================== */
+    .edge-handle {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: 160px;
+      height: 30px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      opacity: 0.52;
+      transition: opacity 0.2s ease, transform 0.22s ease;
+    }
+    .edge-handle:hover { opacity: 1; }
+    .edge-handle::after {
+      content: "";
+      width: 56px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.85);
+    }
+    .edge-handle.top { top: 0; align-items: flex-start; padding-top: 6px; }
+    .edge-handle.bottom { bottom: 0; align-items: flex-end; padding-bottom: 6px; }
+
+    body.pure-fullscreen .side-cheek {
+      width: 0;
+      border: none;
+      opacity: 0;
+      overflow: hidden;
+    }
+    body.pure-fullscreen .chassis-screw { display: none; }
+    body.pure-fullscreen .deck-faceplate {
+      padding: 0;
+      gap: 0;
+    }
+    body.pure-fullscreen .bay-stage-wrap {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      gap: 0;
+    }
+    body.pure-fullscreen .tape-bay-bezel {
+      max-width: none;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      border-radius: 0;
+      padding: clamp(4px, 1vh, 10px);
+      box-shadow: none;
+    }
+    body.pure-fullscreen .cassette-carrier {
+      height: min(96dvh, 62.5vw);
+      width: min(98vw, 150.4dvh);
+      max-width: 98vw;
+      max-height: 96dvh;
+    }
+    body.pure-fullscreen .glass-door {
+      inset: 0;
+      border-radius: 0;
+      border: none;
+    }
+    body.pure-fullscreen .door-markings {
+      opacity: 0.24;
+      top: 10px;
+    }
+    body.pure-fullscreen .door-bottom-credit {
+      opacity: 0.65;
+      bottom: 10px;
+      left: 16px;
+    }
+    body.pure-fullscreen .door-bottom-mark {
+      opacity: 0.32;
+      bottom: 10px;
+      right: 16px;
+    }
+
+    /* Top & Bottom Swipe-Reveal Overlays in Pure Fullscreen */
+    body.pure-fullscreen .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 36;
+      padding: 10px clamp(12px, 2vw, 24px);
+      background: var(--hud-overlay-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--panel-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      transform: translateY(-108%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    body.pure-fullscreen.hud-top-open .top-bar {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    body.pure-fullscreen .bottom-hud-group {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 36;
+      padding: 10px clamp(12px, 2vw, 24px) 12px;
+      background: var(--hud-overlay-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--panel-border);
+      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.55);
+      transform: translateY(108%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    body.pure-fullscreen.hud-bottom-open .bottom-hud-group {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    body.pure-fullscreen .bottom-hud-group .bottom-console {
+      padding-top: 6px;
+    }
+
+    body.pure-fullscreen .edge-handle { display: flex; }
+    body.pure-fullscreen.hud-top-open .edge-handle.top { opacity: 0; pointer-events: none; }
+    body.pure-fullscreen.hud-bottom-open .edge-handle.bottom { opacity: 0; pointer-events: none; }
+
     @media (max-width: 1020px) {
-      .brand-sub, .status-leds { display: none; }
+      .status-leds { display: none; }
       .deck-btn .btn-label { display: none; }
       .deck-btn { padding: 0 9px; }
       .track-meta-inline { max-width: 46%; }
     }
     @media (max-width: 720px) {
+      .brand-sub { font-size: 9px; }
       .top-bar { flex-wrap: wrap; gap: 6px; min-height: auto; }
       .telemetry-cluster { order: 3; width: 100%; justify-content: space-between; }
       #vuCanvas { flex: 1; width: auto; height: 36px; }
@@ -1304,13 +1481,13 @@
       <div class="chassis-screw screw-br"></div>
 
       <!-- TOP BAR -->
-      <header class="top-bar">
+      <header class="top-bar" id="topBar">
         <div class="brand-block">
           <h1 class="brand-title">
             <span class="power-led" aria-hidden="true"></span>
             KASETÇALAR <span style="opacity:0.55;font-weight:500;">MK-IV</span>
           </h1>
-          <div class="brand-sub">STEREO ANALOG DECK</div>
+          <div class="brand-sub">HAZIRLAYAN: <strong style="color:var(--accent);font-weight:800;">YILDIRAY HOCA</strong></div>
         </div>
 
         <div class="telemetry-cluster" aria-label="Analog VU Metre ve Sayaç">
@@ -1366,8 +1543,8 @@
             <span class="btn-label">Düzenle</span>
           </button>
 
-          <button class="deck-btn" id="fullscreenBtn" type="button" title="Tam Ekran">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          <button class="deck-btn" id="fullscreenBtn" type="button" title="Tam Ekran Saf Kaset Modu (H)">
+            <svg id="fullscreenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
           </button>
         </div>
       </header>
@@ -1398,6 +1575,7 @@
               <span>AUTO REVERSE • DUAL CAPSTAN</span>
               <span id="doorTapeBadge">TYPE II CrO2 • 70µs EQ</span>
             </div>
+            <div class="door-bottom-credit">HAZIRLAYAN • YILDIRAY HOCA</div>
             <div class="door-bottom-mark">DOLBY HX PRO</div>
           </div>
 
@@ -1419,8 +1597,10 @@
             </button>
           </div>
         </div>
+      </section>
 
-        <!-- Inline Scrubber Bar -->
+      <!-- BOTTOM HUD GROUP (Scrubber + Mechanical Transport Console) -->
+      <div class="bottom-hud-group" id="bottomHudGroup">
         <div class="scrubber-bar">
           <div class="track-meta-inline">
             <span class="side-pill" id="sidePill">SIDE A</span>
@@ -1442,95 +1622,98 @@
             <span class="time-readout" id="durationEl">02:48</span>
           </div>
         </div>
-      </section>
 
-      <!-- BOTTOM CONSOLE -->
-      <footer class="bottom-console">
-        <div class="fx-bank" aria-label="Analog Ses Efektleri">
-          <button class="fx-switch is-on" id="fxHissBtn" type="button" title="Hafif kaset bandı tıslaması">
-            <div class="fx-switch-body"><div class="fx-switch-knob"></div></div>
-            <span class="fx-label">Bant Sesi</span>
-          </button>
-          <button class="fx-switch is-on" id="fxWarmthBtn" type="button" title="Sıcak analog teyp EQ (yerel ve demo sesler)">
-            <div class="fx-switch-body"><div class="fx-switch-knob"></div></div>
-            <span class="fx-label">Analog EQ</span>
-          </button>
-          <button class="fx-switch is-on" id="fxMechBtn" type="button" title="Fiziksel tuş tık sesleri">
-            <div class="fx-switch-body"><div class="fx-switch-knob"></div></div>
-            <span class="fx-label">Tuş Sesi</span>
-          </button>
-        </div>
-
-        <div class="transport-deck" role="group" aria-label="Teyp Kontrolleri">
-          <button class="t-key" id="keyEject" type="button" title="Kaset Çıkar / Raf (E)">
-            <span class="key-led"></span>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5 5 14h14L12 5zm-7 12h14v2H5v-2z"/></svg>
-            <span>Eject</span>
-          </button>
-
-          <div class="t-sep"></div>
-
-          <button class="t-key" id="keyPrev" type="button" title="Önceki Kaset">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-            <span>Önceki</span>
-          </button>
-
-          <button class="t-key" id="keyRew" type="button" title="Geri Sar (Basılı tut)">
-            <span class="key-led"></span>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg>
-            <span>Geri</span>
-          </button>
-
-          <button class="t-key play-key" id="keyPlay" type="button" title="Oynat (Boşluk)">
-            <span class="key-led"></span>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            <span>Play</span>
-          </button>
-
-          <button class="t-key" id="keyPause" type="button" title="Duraklat (Boşluk)">
-            <span class="key-led"></span>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-            <span>Pause</span>
-          </button>
-
-          <button class="t-key" id="keyStop" type="button" title="Durdur (S)">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
-            <span>Stop</span>
-          </button>
-
-          <button class="t-key" id="keyFf" type="button" title="İleri Sar (Basılı tut)">
-            <span class="key-led"></span>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
-            <span>İleri</span>
-          </button>
-
-          <button class="t-key" id="keyNext" type="button" title="Sonraki Kaset">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-            <span>Sonraki</span>
-          </button>
-
-          <div class="t-sep"></div>
-
-          <button class="t-key" id="keyFlip" type="button" title="Kaseti Çevir A/B (F)">
-            <span class="key-led"></span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-            <span>A / B</span>
-          </button>
-        </div>
-
-        <div class="volume-unit" aria-label="Ses Seviyesi">
-          <span class="vol-readout" id="volReadout">78%</span>
-          <div class="knob-wrap">
-            <div class="rotary-knob" id="volumeKnob" title="Ses seviyesi için sürükleyin veya kaydırın">
-              <div class="rotary-knob-cap" id="volumeKnobCap"></div>
-            </div>
-            <span class="fx-label">SES</span>
+        <footer class="bottom-console">
+          <div class="fx-bank" aria-label="Analog Ses Efektleri">
+            <button class="fx-switch is-on" id="fxHissBtn" type="button" title="Hafif kaset bandı tıslaması">
+              <div class="fx-switch-body"><div class="fx-switch-knob"></div></div>
+              <span class="fx-label">Bant Sesi</span>
+            </button>
+            <button class="fx-switch is-on" id="fxWarmthBtn" type="button" title="Sıcak analog teyp EQ (yerel ve demo sesler)">
+              <div class="fx-switch-body"><div class="fx-switch-knob"></div></div>
+              <span class="fx-label">Analog EQ</span>
+            </button>
+            <button class="fx-switch is-on" id="fxMechBtn" type="button" title="Fiziksel tuş tık sesleri">
+              <div class="fx-switch-body"><div class="fx-switch-knob"></div></div>
+              <span class="fx-label">Tuş Sesi</span>
+            </button>
           </div>
-        </div>
-      </footer>
+
+          <div class="transport-deck" role="group" aria-label="Teyp Kontrolleri">
+            <button class="t-key" id="keyEject" type="button" title="Kaset Çıkar / Raf (E)">
+              <span class="key-led"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5 5 14h14L12 5zm-7 12h14v2H5v-2z"/></svg>
+              <span>Eject</span>
+            </button>
+
+            <div class="t-sep"></div>
+
+            <button class="t-key" id="keyPrev" type="button" title="Önceki Kaset">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              <span>Önceki</span>
+            </button>
+
+            <button class="t-key" id="keyRew" type="button" title="Geri Sar (Basılı tut)">
+              <span class="key-led"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg>
+              <span>Geri</span>
+            </button>
+
+            <button class="t-key play-key" id="keyPlay" type="button" title="Oynat (Boşluk)">
+              <span class="key-led"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <span>Play</span>
+            </button>
+
+            <button class="t-key" id="keyPause" type="button" title="Duraklat (Boşluk)">
+              <span class="key-led"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              <span>Pause</span>
+            </button>
+
+            <button class="t-key" id="keyStop" type="button" title="Durdur (S)">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+              <span>Stop</span>
+            </button>
+
+            <button class="t-key" id="keyFf" type="button" title="İleri Sar (Basılı tut)">
+              <span class="key-led"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+              <span>İleri</span>
+            </button>
+
+            <button class="t-key" id="keyNext" type="button" title="Sonraki Kaset">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              <span>Sonraki</span>
+            </button>
+
+            <div class="t-sep"></div>
+
+            <button class="t-key" id="keyFlip" type="button" title="Kaseti Çevir A/B (F)">
+              <span class="key-led"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+              <span>A / B</span>
+            </button>
+          </div>
+
+          <div class="volume-unit" aria-label="Ses Seviyesi">
+            <span class="vol-readout" id="volReadout">78%</span>
+            <div class="knob-wrap">
+              <div class="rotary-knob" id="volumeKnob" title="Ses seviyesi için sürükleyin veya kaydırın">
+                <div class="rotary-knob-cap" id="volumeKnobCap"></div>
+              </div>
+              <span class="fx-label">SES</span>
+            </div>
+          </div>
+        </footer>
+      </div>
     </div>
 
     <div class="side-cheek right"></div>
+
+    <!-- Subtle Swipe/Tap Edge Handles for Pure Fullscreen Mode -->
+    <button class="edge-handle top" id="topEdgeHandle" type="button" aria-label="Üst ayarlar çubuğunu aç" title="Ayarlar ve VU metre için aşağı kaydırın veya tıklayın"></button>
+    <button class="edge-handle bottom" id="bottomEdgeHandle" type="button" aria-label="Alt kontrol tuşlarını aç" title="Teyp tuşları için yukarı kaydırın veya tıklayın"></button>
   </main>
 
   <!-- Hidden/PiP YouTube IFrame Mount -->
@@ -1614,6 +1797,7 @@
         </div>
 
         <div class="tape-grid" id="tapeGrid"></div>
+        <div class="rack-credit">KASETÇALAR MK-IV • Hazırlayan: <strong>YILDIRAY HOCA</strong></div>
       </div>
     </div>
   </div>
@@ -4155,7 +4339,18 @@
     keyFlip.addEventListener('click', flipSide);
     keyPrev.addEventListener('click', () => loadTrack((state.currentIndex - 1 + state.tracks.length) % state.tracks.length, state.isPlaying, false));
     keyNext.addEventListener('click', () => loadTrack((state.currentIndex + 1) % state.tracks.length, state.isPlaying, false));
-    cassetteCanvas.addEventListener('click', () => state.isPlaying ? pausePlayback() : startPlayback());
+    let lastSwipeAt = 0;
+    let hudOpenedAt = 0;
+    cassetteCanvas.addEventListener('click', () => {
+      if (performance.now() - lastSwipeAt < 350) return;
+      if (document.body.classList.contains('pure-fullscreen') &&
+          (document.body.classList.contains('hud-top-open') || document.body.classList.contains('hud-bottom-open'))) {
+        if (performance.now() - hudOpenedAt < 450) return;
+        hideFullscreenHUDs();
+        return;
+      }
+      state.isPlaying ? pausePlayback() : startPlayback();
+    });
 
     ['mousedown', 'touchstart'].forEach(evt => {
       keyFf.addEventListener(evt, (e) => { e.preventDefault(); startShuttle('ff'); }, { passive: false });
@@ -4285,13 +4480,164 @@
       m.addEventListener('click', (e) => { if (e.target === m) closeModal(m); });
     });
 
-    document.getElementById('fullscreenBtn').addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => showToast('Tam ekran bu pencerede kısıtlı olabilir.'));
+    /* ==================== PURE FULLSCREEN CASSETTE & SWIPE HUD ==================== */
+    const topBarEl = document.getElementById('topBar');
+    const bottomHudGroup = document.getElementById('bottomHudGroup');
+    const topEdgeHandle = document.getElementById('topEdgeHandle');
+    const bottomEdgeHandle = document.getElementById('bottomEdgeHandle');
+    const fullscreenBtnEl = document.getElementById('fullscreenBtn');
+    const fullscreenIconEl = document.getElementById('fullscreenIcon');
+
+    let pureFullscreen = false;
+    let enteredNativeFullscreenAt = 0;
+    let hudAutoHideTimer = null;
+    let pointerOverHud = false;
+
+    function clearHudTimer() {
+      if (hudAutoHideTimer) {
+        clearTimeout(hudAutoHideTimer);
+        hudAutoHideTimer = null;
+      }
+    }
+
+    function anyModalOpen() {
+      return linkModal.classList.contains('is-open') ||
+             rackModal.classList.contains('is-open') ||
+             customizerModal.classList.contains('is-open');
+    }
+
+    function hideFullscreenHUDs() {
+      clearHudTimer();
+      document.body.classList.remove('hud-top-open', 'hud-bottom-open');
+    }
+
+    function scheduleHudAutoHide() {
+      clearHudTimer();
+      if (!pureFullscreen) return;
+      hudAutoHideTimer = setTimeout(() => {
+        if (!pointerOverHud && !anyModalOpen() && !state.isDraggingSlider && !knobDragging) {
+          hideFullscreenHUDs();
+        } else {
+          scheduleHudAutoHide();
+        }
+      }, 4200);
+    }
+
+    function revealHud(which) {
+      if (!pureFullscreen) return;
+      hudOpenedAt = performance.now();
+      if (which === 'top') {
+        document.body.classList.add('hud-top-open');
+        document.body.classList.remove('hud-bottom-open');
+      } else if (which === 'bottom') {
+        document.body.classList.add('hud-bottom-open');
+        document.body.classList.remove('hud-top-open');
+      }
+      scheduleHudAutoHide();
+    }
+
+    function setPureFullscreen(enable, triggerNative = true) {
+      pureFullscreen = enable;
+      document.body.classList.toggle('pure-fullscreen', enable);
+      hideFullscreenHUDs();
+      fullscreenBtnEl.title = enable ? 'Tam Ekrandan Çık (H / Esc)' : 'Tam Ekran Saf Kaset Modu (H)';
+      fullscreenIconEl.innerHTML = enable
+        ? '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>'
+        : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+
+      if (enable) {
+        enteredNativeFullscreenAt = 0;
+        showToast('Saf Kaset Modu — Ayarlar için üstten, tuşlar için alttan kaydırın');
+        if (triggerNative && !document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().then(() => {
+            if (document.fullscreenElement) {
+              enteredNativeFullscreenAt = performance.now();
+              screen.orientation?.lock?.('landscape').catch(() => {});
+            }
+          }).catch(() => {});
+        }
       } else {
-        document.exitFullscreen?.();
+        enteredNativeFullscreenAt = 0;
+        if (triggerNative && document.fullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+        }
+        try { screen.orientation?.unlock?.(); } catch {}
+      }
+    }
+
+    fullscreenBtnEl.addEventListener('click', () => {
+      engine.playMechSound('click');
+      setPureFullscreen(!pureFullscreen, true);
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        enteredNativeFullscreenAt = performance.now();
+      } else if (enteredNativeFullscreenAt > 0 && pureFullscreen) {
+        const elapsed = performance.now() - enteredNativeFullscreenAt;
+        enteredNativeFullscreenAt = 0;
+        if (elapsed > 750) {
+          setPureFullscreen(false, false);
+        }
       }
     });
+
+    // Edge Handle Clicks / Taps
+    topEdgeHandle.addEventListener('click', () => revealHud('top'));
+    bottomEdgeHandle.addEventListener('click', () => revealHud('bottom'));
+
+    // Keep revealed HUD open while pointer hovers or interacts inside it
+    [topBarEl, bottomHudGroup].forEach(el => {
+      el.addEventListener('pointerenter', () => { pointerOverHud = true; clearHudTimer(); });
+      el.addEventListener('pointerleave', () => { pointerOverHud = false; if (pureFullscreen) scheduleHudAutoHide(); });
+      el.addEventListener('touchstart', () => { if (pureFullscreen) scheduleHudAutoHide(); }, { passive: true });
+    });
+
+    // Desktop mouse edge proximity reveal
+    window.addEventListener('mousemove', (e) => {
+      if (!pureFullscreen || anyModalOpen()) return;
+      if (e.clientY <= 26) {
+        revealHud('top');
+      } else if (e.clientY >= window.innerHeight - 26) {
+        revealHud('bottom');
+      }
+    }, { passive: true });
+
+    // Mobile & Touch Swipe Up / Down Reveal (works anywhere on the pure fullscreen cassette!)
+    let touchStartX = 0, touchStartY = 0, touchTracking = false;
+    deckShell.addEventListener('touchstart', (e) => {
+      if (!pureFullscreen || anyModalOpen() || e.touches.length !== 1) return;
+      if (e.target.closest('#tapeSlider, #volumeKnob, input, button:not(.edge-handle)')) return;
+      touchTracking = true;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    deckShell.addEventListener('touchend', (e) => {
+      if (!touchTracking || !pureFullscreen) return;
+      touchTracking = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      if (Math.abs(dy) > 34 && Math.abs(dy) > Math.abs(dx) * 1.1) {
+        lastSwipeAt = performance.now();
+        if (dy > 0) {
+          // Swiped DOWN
+          if (document.body.classList.contains('hud-bottom-open')) {
+            document.body.classList.remove('hud-bottom-open');
+          } else {
+            revealHud('top');
+          }
+        } else {
+          // Swiped UP
+          if (document.body.classList.contains('hud-top-open')) {
+            document.body.classList.remove('hud-top-open');
+          } else {
+            revealHud('bottom');
+          }
+        }
+      }
+    }, { passive: true });
 
     let dragCounter = 0;
     window.addEventListener('dragenter', (e) => { e.preventDefault(); dragCounter++; dropOverlay.classList.add('is-visible'); });
@@ -4312,11 +4658,18 @@
       else if (e.key.toLowerCase() === 'e') toggleEject();
       else if (e.key.toLowerCase() === 'f') flipSide();
       else if (e.key.toLowerCase() === 'l') openModal(linkModal);
+      else if (e.key.toLowerCase() === 'h') setPureFullscreen(!pureFullscreen, true);
       else if (e.key === 'ArrowRight') seekTo((state.currentTime + 10) / state.duration);
       else if (e.key === 'ArrowLeft') seekTo((state.currentTime - 10) / state.duration);
       else if (e.key === 'ArrowUp') { e.preventDefault(); updateVolumeUI(engine.volume + 0.06); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); updateVolumeUI(engine.volume - 0.06); }
-      else if (e.key === 'Escape') { closeModal(linkModal); closeModal(rackModal); closeModal(customizerModal); }
+      else if (e.key === 'Escape') {
+        if (anyModalOpen()) {
+          closeModal(linkModal); closeModal(rackModal); closeModal(customizerModal);
+        } else if (pureFullscreen) {
+          setPureFullscreen(false, true);
+        }
+      }
     });
 
     // Register PWA Service Worker
